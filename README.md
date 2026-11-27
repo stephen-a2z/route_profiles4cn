@@ -1,0 +1,51 @@
+# 中国大陆与局域网分流规则
+
+维护一份 [rules.json](rules.json)，生成 Mihomo、sing-box、Surge、Loon、Shadowrocket、Quantumult X、Xray 和 v2rayN 的配置及规则集。
+
+匹配顺序为 **局域网直连 → 指定域名走代理 → 国内域名及已知大陆 IP 直连 → 其余流量走代理**。局域网规则覆盖常见路由器入口、`.local`、`.lan`、`home.arpa`、私有 IPv4 和 IPv6、链路本地及组播地址。国内域名包含 `.cn`、`.中国` 和一组常用服务。GeoIP 数据来自客户端或 sing-box 的远程规则集，覆盖范围随数据库变化。
+
+## 通过 GitHub Raw 导入
+
+将仓库推送到 GitHub。在对应文件页面点 **Raw**，再把地址粘贴到客户端的远程配置入口。分支为 `main` 时，地址形式为：
+
+```text
+https://raw.githubusercontent.com/<OWNER>/<REPO>/main/dist/<FILE>
+```
+
+| 客户端 | 完整配置 | 已有节点时如何合并 |
+|---|---|---|
+| Mihomo / Clash Meta | [mihomo.yaml](dist/mihomo.yaml) | 将 [mihomo-rules.yaml](dist/mihomo-rules.yaml) 的 `rules` 合入现有配置，改用已有策略组。Clash Meta 前端可按其配置覆写方式使用。 |
+| sing-box（1.12+） | [sing-box.json](dist/sing-box.json) | 合入 [sing-box-route.json](dist/sing-box-route.json) 的 `route.rules`、`route.rule_set` 和 `route.final`，将 `direct`、`proxy` 对应到已有出站标签。保留已有 DNS 劫持、嗅探等前置动作。 |
+| Surge | [surge.conf](dist/surge.conf) | 合入 `[Rule]`，或用 `RULE-SET,<Raw URL>,DIRECT` 添加 [纯文本规则集](dist/rules/classical/)。 |
+| Loon | [loon.conf](dist/loon.conf) | 合入 `[Rule]`，或通过规则订阅添加 [纯文本规则集](dist/rules/classical/) 并指定策略。 |
+| Shadowrocket | [shadowrocket.conf](dist/shadowrocket.conf) | 导入到「配置」，选择自己的节点并将全局路由设为「配置」。也可以合入 `[Rule]`。 |
+| Quantumult X | [quantumult-x.conf](dist/quantumult-x.conf) | 合入 `[filter_local]`，或用 `[filter_remote]` 订阅 [snippet](dist/rules/quantumult-x/)，通过 `force-policy` 指定策略。 |
+| Xray | [xray.json](dist/xray.json) | 下载文件供核心加载，或合入 [xray-routing.json](dist/xray-routing.json) 的 `routing`。运行环境需要包含 `geoip.dat`。 |
+| v2rayN | [v2rayn-routing.json](dist/v2rayn-routing.json)（路由规则） | 在路由设置中从 URL 导入或下载后从文件导入。节点仍在 v2rayN 中选择。 |
+
+完整配置用 `127.0.0.1:1080` 作为 SOCKS5 出站示例。启用前，将其换成自己可用的上游，或在已有配置中把规则绑定到自己的节点或订阅策略组。Shadowrocket 使用当前选中的节点，v2rayN 使用自己的代理出站。Mihomo 和 sing-box 示例提供本机 `127.0.0.1:7890` HTTP/SOCKS 入口，Xray 示例在该端口提供 SOCKS 入口。运行多个核心时给入口分配不同端口。
+
+合并时保留已有的业务例外规则，去掉重复的兜底规则，并将 `MATCH` / `FINAL` 或最终代理出站放在最后。使用拆分订阅时，按 `lan-domains`、`lan-ip`、`proxy`、`china-domains`、`china-ip` 的顺序添加。各客户端的本地规则和订阅规则优先级可能不同，需要严格保留生成顺序时直接合入完整规则段。
+
+客户端首次下载 Raw 配置需要已有的连通路径。无法打开 Raw 时，可以先从可访问的设备下载到本地，再用文件导入。sing-box 完整配置还会从 Raw 拉取大陆 GeoIP 规则集，首次运行同样需要能访问该地址。
+
+## 内网和 DNS
+
+已有配置优先使用规则合并方式，保留企业 VPN、本地 DNS、分流 DNS 和 TUN 排除项。遇到公司、学校或自建环境的专用域名时，在 `lan.domain` 添加完整主机名，或在 `lan.domain_suffix` 添加专用后缀。在 `lan.ip_cidr` 添加企业 VPN 或自建环境使用的其他网段。
+
+路由直连依赖设备已有的网络路径和 DNS。完整示例保留系统 DNS，未开启 TUN、Fake-IP 或 DNS 劫持。已启用这些功能时，私有域名和 mDNS 仍需要通过本地解析及对应网络接口工作。IP 规则通常匹配已知的目标 IP。未列入规则的域名，即使解析结果是私有地址，也可能需要显式加入局域网域名组。Quantumult X 等客户端可能在评估 IP 规则时自行解析。
+
+## 修改与验证
+
+需要 Python 3.9 或以上，构建无需安装第三方包。
+
+```sh
+python3 build.py
+python3 build.py --check
+```
+
+构建后将 `rules.json` 和 `dist/` 一起提交。GitHub Actions 会验证生成文件与源文件一致。配置中有真实节点地址、认证信息或组织内部域名时，保存在本地配置中。
+
+导入后可在客户端连接日志检查三类访问：路由器管理页或一个内网服务应命中直连，常用国内网站应命中直连，代理例外或未列入名单的境外网站应命中代理。
+
+格式参考 [Mihomo](https://wiki.metacubex.one/en/config/rules/)、[sing-box](https://sing-box.sagernet.org/configuration/rule-set/)、[Surge](https://manual.nssurge.com/rules/ruleset.html)、[Loon](https://nsloon.app/docs/Rule/sub_rule/)、[Quantumult X](https://github.com/crossutility/Quantumult-X/blob/master/sample.conf)、[Xray](https://xtls.github.io/en/config/routing.html) 和 [v2rayN](https://github.com/2dust/v2rayN/wiki/Description-of-custom-routing-rules)。

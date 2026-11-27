@@ -1,0 +1,48 @@
+{
+  "lan": {
+    "domain": ["localhost", "router", "gateway", "nas", "printer", "wpad"],
+    "domain_suffix": [
+      "localhost", "local", "lan", "home.arpa", "internal", "intranet",
+      "router.asus.com", "miwifi.com", "tplogin.cn", "tendawifi.com"
+    ],
+    "ip_cidr": [
+      "10.0.0.0/8", "100.64.0.0/10", "127.0.0.0/8", "169.254.0.0/16",
+      "172.16.0.0/12", "192.168.0.0/16", "224.0.0.0/4", "255.255.255.255/32",
+      "::1/128", "fc00::/7", "fe80::/10", "ff00::/8"
+    ]
+  },
+  "proxy": {
+    "domain": [],
+    "domain_suffix": ["googleapis.cn", "google.cn", "github.com", "githubusercontent.com"]
+  },
+  "china": {
+    "domain": [],
+    "domain_suffix": [
+      "cn", "xn--fiqs8s", "12306.com", "163.com", "126.com", "360.com",
+      "alibaba.com", "alibabacloud.com", "alibabausercontent.com", "alicdn.com",
+      "alipay.com", "aliyun.com", "aliyuncs.com", "amap.com", "baidu.com",
+      "baidubce.com", "bdimg.com", "bdstatic.com", "bilibili.com", "bilivideo.com",
+      "biliapi.net", "bytedance.com", "byteimg.com", "ccb.com", "cctv.com",
+      "chinacache.com", "cmbchina.com", "ctrip.com", "dianping.com", "didiglobal.com",
+      "douban.com", "douyin.com", "douyincdn.com", "douyu.com", "gtimg.com",
+      "hdslb.com", "huawei.com", "huaweicloud.com", "huya.com", "icbc.com.cn",
+      "iqiyi.com", "iqiyipic.com", "jd.com", "jdcloud.com", "jdstatic.com",
+      "kuaishou.com", "ksapisrv.com", "meituan.com", "meituan.net", "mi.com",
+      "migucloud.com", "netease.com", "pinduoduo.com", "pddpic.com", "qcloud.com",
+      "qhimg.com", "qiyi.com", "qq.com", "qqmail.com", "qunar.com", "sina.com",
+      "sinaimg.com", "smzdm.com", "sogou.com", "sohu.com", "suning.com",
+      "taobao.com", "tencent.com", "tencent-cloud.net", "tenpay.com", "tmall.com",
+      "vip.com", "weibo.com", "weibocdn.com", "weixinbridge.com", "xiaohongshu.com",
+      "xiaomi.com", "xiaomi.net", "xhslink.com", "youdao.com", "youku.com",
+      "zhihu.com", "zhimg.com"
+    ]
+  },
+  "geoip": {
+    "country": "CN",
+    "sing_box_url": "https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-cn.srs"
+  },
+  "profile": {
+    "local_port": 7890,
+    "socks_port": 1080
+  }
+}
