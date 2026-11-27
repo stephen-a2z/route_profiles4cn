@@ -38,14 +38,18 @@ https://raw.githubusercontent.com/<OWNER>/<REPO>/main/dist/<FILE>
 
 ## 修改与验证
 
-需要 Python 3.9 或以上，构建无需安装第三方包。
+只需编辑并提交 [rules.json](rules.json)。推送到 `main` 或合并 PR 后，[GitHub Actions](../../actions/workflows/verify.yml) 会生成全部配置，并在产物有变化时把 `dist/` 自动提交回 `main`。各客户端的 GitHub Raw 地址保持不变，配置会在客户端下次刷新订阅时更新。使用本地文件导入的客户端需要重新导入。
+
+在 GitHub 网页上可直接用铅笔按钮编辑 `rules.json`。通过命令行提交时，自动发布会在 `main` 上追加一笔提交，下次编辑前可先执行 `git pull --ff-only`。
+
+如需在本地预览，使用 Python 3.9 或以上运行以下命令。构建无需安装第三方包。
 
 ```sh
 python3 build.py
 python3 build.py --check
 ```
 
-构建后将 `rules.json` 和 `dist/` 一起提交。GitHub Actions 会验证生成文件与源文件一致。配置中有真实节点地址、认证信息或组织内部域名时，保存在本地配置中。
+日常更新只需提交 `rules.json`。真实节点地址、认证信息和组织内部域名请保存在本地配置中。
 
 导入后可在客户端连接日志检查三类访问：路由器管理页或一个内网服务应命中直连，常用国内网站应命中直连，代理例外或未列入名单的境外网站应命中代理。
 
