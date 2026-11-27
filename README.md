@@ -1,6 +1,6 @@
 # 中国大陆与局域网分流规则
 
-维护一份 [rules.json](rules.json)，生成 Mihomo、sing-box、Surge、Loon、Shadowrocket、Quantumult X、Xray 和 v2rayN 的配置及规则集。
+维护一份 [rules.json](rules.json)，生成 Mihomo、sing-box、Throne、Surge、Loon、Shadowrocket、Quantumult X、Xray 和 v2rayN 的配置及规则集。
 
 匹配顺序为 **局域网直连 → 指定域名走代理 → 国内域名及已知大陆 IP 直连 → 其余流量走代理**。局域网规则覆盖常见路由器入口、`.local`、`.lan`、`home.arpa`、私有 IPv4 和 IPv6、链路本地及组播地址。国内域名包含 `.cn`、`.中国` 和一组常用服务。GeoIP 数据来自客户端或 sing-box 的远程规则集，覆盖范围随数据库变化。
 
@@ -16,6 +16,7 @@ https://raw.githubusercontent.com/<OWNER>/<REPO>/main/dist/<FILE>
 |---|---|---|
 | Mihomo / Clash Meta | [mihomo.yaml](dist/mihomo.yaml) | 将 [mihomo-rules.yaml](dist/mihomo-rules.yaml) 的 `rules` 合入现有配置，改用已有策略组。Clash Meta 前端可按其配置覆写方式使用。 |
 | sing-box（1.12+） | [sing-box.json](dist/sing-box.json) | 合入 [sing-box-route.json](dist/sing-box-route.json) 的 `route.rules`、`route.rule_set` 和 `route.final`，将 `direct`、`proxy` 对应到已有出站标签。保留已有 DNS 劫持、嗅探等前置动作。 |
+| Throne | [throne-routing.json](dist/throne-routing.json)（路由配置档） | 在「路由设置 → 路由 → 新建 → 远程配置档」粘贴 Raw URL，可命名为 **China and LAN Direct**。保存后从主窗口的「路由」菜单启用。代理流量使用正在运行的节点。 [Throne 路由说明](https://throneproj.github.io/zh/guides/routing/#远程配置档) |
 | Surge | [surge.conf](dist/surge.conf) | 合入 `[Rule]`，或用 `RULE-SET,<Raw URL>,DIRECT` 添加 [纯文本规则集](dist/rules/classical/)。 |
 | Loon | [loon.conf](dist/loon.conf) | 合入 `[Rule]`，或通过规则订阅添加 [纯文本规则集](dist/rules/classical/) 并指定策略。 |
 | Shadowrocket | [shadowrocket.conf](dist/shadowrocket.conf) | 导入到「配置」，选择自己的节点并将全局路由设为「配置」。也可以合入 `[Rule]`。 |

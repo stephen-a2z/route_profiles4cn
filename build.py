@@ -109,6 +109,7 @@ def render(source):
     classical = []
     quantumult = []
     sing_rules = []
+    throne_rules = []
     xray_rules = []
     for name, policy, fields in rule_groups(source):
         fields = {kind: values for kind, values in fields.items() if values}
@@ -134,6 +135,14 @@ def render(source):
         if "geoip" not in fields:
             files[f"rules/sing-box/{name}.json"] = json_file({"version": 2, "rules": [fields]})
         sing_rules.append({**sing_match, "action": "route", "outbound": policy})
+        throne_match = (
+            {"rule_set": [source["geoip"]["sing_box_url"]]}
+            if "geoip" in fields else sing_match
+        )
+        throne_rules.append({
+            "name": name, "type": "custom", **throne_match,
+            "action": "route", "outbound": policy,
+        })
         xray_rules.append({**xray_match, "outboundTag": policy})
 
     local_port = source["profile"]["local_port"]
@@ -177,6 +186,11 @@ def render(source):
         "final": "proxy",
     }
     files["sing-box-route.json"] = json_file({"route": route})
+    files["throne-routing.json"] = json_file({
+        "kind": "throne-route-profile", "v": 1,
+        "name": "China and LAN Direct", "default_outbound": "proxy",
+        "rules": throne_rules,
+    })
     files["sing-box.json"] = json_file({
         "dns": {"servers": [{"type": "local", "tag": "system"}], "final": "system"},
         "inbounds": [{"type": "mixed", "listen": ip, "listen_port": local_port}],
