@@ -63,6 +63,7 @@ rules:
   - DOMAIN-SUFFIX,dianping.com,DIRECT
   - DOMAIN-SUFFIX,didiglobal.com,DIRECT
   - DOMAIN-SUFFIX,douban.com,DIRECT
+  - DOMAIN-SUFFIX,doubao.com,DIRECT
   - DOMAIN-SUFFIX,douyin.com,DIRECT
   - DOMAIN-SUFFIX,douyincdn.com,DIRECT
   - DOMAIN-SUFFIX,douyu.com,DIRECT
@@ -115,5 +116,6 @@ rules:
   - DOMAIN-SUFFIX,youku.com,DIRECT
   - DOMAIN-SUFFIX,zhihu.com,DIRECT
   - DOMAIN-SUFFIX,zhimg.com,DIRECT
+  - DOMAIN-SUFFIX,zijieapi.com,DIRECT
   - GEOIP,CN,DIRECT,no-resolve
   - MATCH,RouteProxy

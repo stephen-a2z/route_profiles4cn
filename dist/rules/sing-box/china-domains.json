@@ -34,6 +34,7 @@
         "dianping.com",
         "didiglobal.com",
         "douban.com",
+        "doubao.com",
         "douyin.com",
         "douyincdn.com",
         "douyu.com",
@@ -85,7 +86,8 @@
         "youdao.com",
         "youku.com",
         "zhihu.com",
-        "zhimg.com"
+        "zhimg.com",
+        "zijieapi.com"
       ]
     }
   ]

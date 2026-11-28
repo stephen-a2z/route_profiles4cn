@@ -86,6 +86,7 @@
           "domain:dianping.com",
           "domain:didiglobal.com",
           "domain:douban.com",
+          "domain:doubao.com",
           "domain:douyin.com",
           "domain:douyincdn.com",
           "domain:douyu.com",
@@ -137,7 +138,8 @@
           "domain:youdao.com",
           "domain:youku.com",
           "domain:zhihu.com",
-          "domain:zhimg.com"
+          "domain:zhimg.com",
+          "domain:zijieapi.com"
         ],
         "outboundTag": "direct"
       },
