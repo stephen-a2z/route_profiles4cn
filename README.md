@@ -26,6 +26,145 @@
 
 客户端首次下载 Raw 配置需要已有的连通路径。无法打开 Raw 时，可以先从可访问的设备下载到本地，再用文件导入。sing-box 完整配置还会从 Raw 拉取大陆 GeoIP 规则集，首次运行同样需要能访问该地址。
 
+## 按类别复制规则集
+
+按用途选择规则集，展开后使用代码块右上角的复制按钮。客户端需要分别指定对应策略，未命中时的兜底策略在客户端设置。
+
+| 顺序 | 类别 | 策略 | 匹配内容 |
+|---|---|---|---|
+| 1 | [局域网域名](#lan-domains) | 直连 | 常见内网主机名和域名后缀 |
+| 2 | [局域网 IP](#lan-ip) | 直连 | 私有、链路本地和组播网段 |
+| 3 | [代理例外](#proxy) | 代理 | 指定走代理的域名 |
+| 4 | [国内域名](#china-domains) | 直连 | 国内域名及常见国内服务 |
+| 5 | [中国大陆 IP](#china-ip) | 直连 | 根据目标 IP 的 GeoIP 数据匹配 |
+
+完整路由配置见上方客户端入口。Mihomo 的纯文本规则集使用 `behavior: classical` 和 `format: text`，sing-box JSON 使用 `format: source`。各客户端的规则优先级和 DNS 解析方式可能不同，请检查实际命中结果。
+
+<a id="lan-domains"></a>
+
+<details>
+<summary>局域网域名 · 直连</summary>
+
+Surge / Loon / Mihomo classical
+
+```text
+https://raw.githubusercontent.com/stephen-a2z/route_profiles4cn/release/dist/rules/classical/lan-domains.list
+```
+
+Quantumult X
+
+```text
+https://raw.githubusercontent.com/stephen-a2z/route_profiles4cn/release/dist/rules/quantumult-x/lan-domains.snippet
+```
+
+sing-box（source）
+
+```text
+https://raw.githubusercontent.com/stephen-a2z/route_profiles4cn/release/dist/rules/sing-box/lan-domains.json
+```
+
+</details>
+
+<a id="lan-ip"></a>
+
+<details>
+<summary>局域网 IP · 直连</summary>
+
+Surge / Loon / Mihomo classical
+
+```text
+https://raw.githubusercontent.com/stephen-a2z/route_profiles4cn/release/dist/rules/classical/lan-ip.list
+```
+
+Quantumult X
+
+```text
+https://raw.githubusercontent.com/stephen-a2z/route_profiles4cn/release/dist/rules/quantumult-x/lan-ip.snippet
+```
+
+sing-box（source）
+
+```text
+https://raw.githubusercontent.com/stephen-a2z/route_profiles4cn/release/dist/rules/sing-box/lan-ip.json
+```
+
+</details>
+
+<a id="proxy"></a>
+
+<details>
+<summary>代理例外 · 代理</summary>
+
+Surge / Loon / Mihomo classical
+
+```text
+https://raw.githubusercontent.com/stephen-a2z/route_profiles4cn/release/dist/rules/classical/proxy.list
+```
+
+Quantumult X
+
+```text
+https://raw.githubusercontent.com/stephen-a2z/route_profiles4cn/release/dist/rules/quantumult-x/proxy.snippet
+```
+
+sing-box（source）
+
+```text
+https://raw.githubusercontent.com/stephen-a2z/route_profiles4cn/release/dist/rules/sing-box/proxy.json
+```
+
+</details>
+
+<a id="china-domains"></a>
+
+<details>
+<summary>国内域名 · 直连</summary>
+
+Surge / Loon / Mihomo classical
+
+```text
+https://raw.githubusercontent.com/stephen-a2z/route_profiles4cn/release/dist/rules/classical/china-domains.list
+```
+
+Quantumult X
+
+```text
+https://raw.githubusercontent.com/stephen-a2z/route_profiles4cn/release/dist/rules/quantumult-x/china-domains.snippet
+```
+
+sing-box（source）
+
+```text
+https://raw.githubusercontent.com/stephen-a2z/route_profiles4cn/release/dist/rules/sing-box/china-domains.json
+```
+
+</details>
+
+<a id="china-ip"></a>
+
+<details>
+<summary>中国大陆 IP · 直连</summary>
+
+Surge / Loon / Mihomo classical
+
+```text
+https://raw.githubusercontent.com/stephen-a2z/route_profiles4cn/release/dist/rules/classical/china-ip.list
+```
+
+Quantumult X
+
+```text
+https://raw.githubusercontent.com/stephen-a2z/route_profiles4cn/release/dist/rules/quantumult-x/china-ip.snippet
+```
+
+sing-box / Throne（binary，由 SagerNet 独立维护）
+
+```text
+https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-cn.srs
+```
+
+</details>
+
 ## 在路由器上使用
 
 | 环境 | 接入方式 |
