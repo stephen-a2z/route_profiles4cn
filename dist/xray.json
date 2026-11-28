@@ -1,0 +1,186 @@
+{
+  "inbounds": [
+    {
+      "listen": "127.0.0.1",
+      "port": 7890,
+      "protocol": "socks",
+      "settings": {
+        "udp": true
+      }
+    }
+  ],
+  "outbounds": [
+    {
+      "protocol": "socks",
+      "tag": "proxy",
+      "settings": {
+        "servers": [
+          {
+            "address": "127.0.0.1",
+            "port": 1080
+          }
+        ]
+      }
+    },
+    {
+      "protocol": "freedom",
+      "tag": "direct"
+    }
+  ],
+  "routing": {
+    "domainStrategy": "AsIs",
+    "rules": [
+      {
+        "type": "field",
+        "domain": [
+          "full:localhost",
+          "full:router",
+          "full:gateway",
+          "full:nas",
+          "full:printer",
+          "full:wpad",
+          "domain:localhost",
+          "domain:local",
+          "domain:lan",
+          "domain:home.arpa",
+          "domain:internal",
+          "domain:intranet",
+          "domain:router.asus.com",
+          "domain:miwifi.com",
+          "domain:tplogin.cn",
+          "domain:tendawifi.com"
+        ],
+        "outboundTag": "direct"
+      },
+      {
+        "type": "field",
+        "ip": [
+          "10.0.0.0/8",
+          "100.64.0.0/10",
+          "127.0.0.0/8",
+          "169.254.0.0/16",
+          "172.16.0.0/12",
+          "192.168.0.0/16",
+          "224.0.0.0/4",
+          "255.255.255.255/32",
+          "::1/128",
+          "fc00::/7",
+          "fe80::/10",
+          "ff00::/8"
+        ],
+        "outboundTag": "direct"
+      },
+      {
+        "type": "field",
+        "domain": [
+          "domain:googleapis.cn",
+          "domain:google.cn",
+          "domain:github.com",
+          "domain:githubusercontent.com"
+        ],
+        "outboundTag": "proxy"
+      },
+      {
+        "type": "field",
+        "domain": [
+          "domain:cn",
+          "domain:xn--fiqs8s",
+          "domain:12306.com",
+          "domain:163.com",
+          "domain:126.com",
+          "domain:360.com",
+          "domain:alibaba.com",
+          "domain:alibabacloud.com",
+          "domain:alibabausercontent.com",
+          "domain:alicdn.com",
+          "domain:alipay.com",
+          "domain:aliyun.com",
+          "domain:aliyuncs.com",
+          "domain:amap.com",
+          "domain:baidu.com",
+          "domain:baidubce.com",
+          "domain:bdimg.com",
+          "domain:bdstatic.com",
+          "domain:bilibili.com",
+          "domain:bilivideo.com",
+          "domain:biliapi.net",
+          "domain:bytedance.com",
+          "domain:byteimg.com",
+          "domain:ccb.com",
+          "domain:cctv.com",
+          "domain:chinacache.com",
+          "domain:cmbchina.com",
+          "domain:ctrip.com",
+          "domain:dianping.com",
+          "domain:didiglobal.com",
+          "domain:douban.com",
+          "domain:douyin.com",
+          "domain:douyincdn.com",
+          "domain:douyu.com",
+          "domain:gtimg.com",
+          "domain:hdslb.com",
+          "domain:huawei.com",
+          "domain:huaweicloud.com",
+          "domain:huya.com",
+          "domain:icbc.com.cn",
+          "domain:iqiyi.com",
+          "domain:iqiyipic.com",
+          "domain:jd.com",
+          "domain:jdcloud.com",
+          "domain:jdstatic.com",
+          "domain:kuaishou.com",
+          "domain:ksapisrv.com",
+          "domain:meituan.com",
+          "domain:meituan.net",
+          "domain:mi.com",
+          "domain:migucloud.com",
+          "domain:netease.com",
+          "domain:pinduoduo.com",
+          "domain:pddpic.com",
+          "domain:qcloud.com",
+          "domain:qhimg.com",
+          "domain:qiyi.com",
+          "domain:qq.com",
+          "domain:qqmail.com",
+          "domain:qunar.com",
+          "domain:sina.com",
+          "domain:sinaimg.com",
+          "domain:smzdm.com",
+          "domain:sogou.com",
+          "domain:sohu.com",
+          "domain:suning.com",
+          "domain:taobao.com",
+          "domain:tencent.com",
+          "domain:tencent-cloud.net",
+          "domain:tenpay.com",
+          "domain:tmall.com",
+          "domain:vip.com",
+          "domain:weibo.com",
+          "domain:weibocdn.com",
+          "domain:weixinbridge.com",
+          "domain:xiaohongshu.com",
+          "domain:xiaomi.com",
+          "domain:xiaomi.net",
+          "domain:xhslink.com",
+          "domain:youdao.com",
+          "domain:youku.com",
+          "domain:zhihu.com",
+          "domain:zhimg.com"
+        ],
+        "outboundTag": "direct"
+      },
+      {
+        "type": "field",
+        "ip": [
+          "geoip:cn"
+        ],
+        "outboundTag": "direct"
+      },
+      {
+        "type": "field",
+        "network": "tcp,udp",
+        "outboundTag": "proxy"
+      }
+    ]
+  }
+}
