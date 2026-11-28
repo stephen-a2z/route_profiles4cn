@@ -30,21 +30,30 @@ jobs:
     permissions:
       contents: write
     concurrency:
-      group: publish-routing-profiles-main
+      group: publish-routing-profiles-release
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
+          path: source
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: release
+          path: published
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: Regenerate profiles
+        working-directory: source
         run: |
           python3 build.py
           python3 build.py --check
       - name: Publish changed profiles
+        working-directory: published
         run: |
+          rsync -a --delete ../source/dist/ dist/
           git add --all -- dist/
           if git diff --cached --quiet -- dist/; then
             echo 'Routing profiles are up to date.'
@@ -53,4 +62,4 @@ jobs:
           git -c user.name='github-actions[bot]' \
             -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
             commit -m 'Regenerate routing profiles'
-          git push origin HEAD:refs/heads/main
+          git push origin HEAD:refs/heads/release

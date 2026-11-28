@@ -6,19 +6,19 @@
 
 ## 通过 GitHub Raw 导入
 
-复制下表中的 Raw 地址，粘贴到客户端的远程配置或规则订阅入口。支持本地文件导入的客户端也可以先下载对应文件。
+复制下表中的 Raw 地址，粘贴到客户端的远程配置或规则订阅入口。配置从 [`release` 分支的 `dist/`](https://github.com/stephen-a2z/route_profiles4cn/tree/release/dist) 发布。支持本地文件导入的客户端也可以先下载对应文件。
 
 | 客户端 | GitHub Raw 地址 | 导入与合并方式 |
 |---|---|---|
-| Mihomo / Clash Meta | [mihomo.yaml](https://raw.githubusercontent.com/stephen-a2z/route_profiles4cn/main/dist/mihomo.yaml) | 将 [mihomo-rules.yaml](https://raw.githubusercontent.com/stephen-a2z/route_profiles4cn/main/dist/mihomo-rules.yaml) 的 `rules` 合入现有配置，改用已有策略组。Clash Meta 前端可按其配置覆写方式使用。 |
-| sing-box（1.12+） | [sing-box.json](https://raw.githubusercontent.com/stephen-a2z/route_profiles4cn/main/dist/sing-box.json) | 合入 [sing-box-route.json](https://raw.githubusercontent.com/stephen-a2z/route_profiles4cn/main/dist/sing-box-route.json) 的 `route.rules`、`route.rule_set` 和 `route.final`，将 `direct`、`proxy` 对应到已有出站标签。保留已有 DNS 劫持、嗅探等前置动作。 |
-| Throne | [throne-routing.json](https://raw.githubusercontent.com/stephen-a2z/route_profiles4cn/main/dist/throne-routing.json) | 在「路由设置 → 路由 → 新建 → 远程配置档」粘贴 Raw URL，可命名为 **China and LAN Direct**。保存后从主窗口的「路由」菜单启用。代理流量使用正在运行的节点。 [Throne 路由说明](https://throneproj.github.io/zh/guides/routing/#远程配置档) |
-| Surge | [surge.conf](https://raw.githubusercontent.com/stephen-a2z/route_profiles4cn/main/dist/surge.conf) | 合入 `[Rule]`，或用 `RULE-SET,<Raw URL>,<策略>` 添加 [纯文本规则集](dist/rules/classical/)。 |
-| Loon | [loon.conf](https://raw.githubusercontent.com/stephen-a2z/route_profiles4cn/main/dist/loon.conf) | 合入 `[Rule]`，或通过规则订阅添加 [纯文本规则集](dist/rules/classical/) 并指定策略。 |
-| Shadowrocket | [shadowrocket.conf](https://raw.githubusercontent.com/stephen-a2z/route_profiles4cn/main/dist/shadowrocket.conf) | 导入到「配置」，选择自己的节点并将全局路由设为「配置」。也可以合入 `[Rule]`。 |
-| Quantumult X | [quantumult-x.conf](https://raw.githubusercontent.com/stephen-a2z/route_profiles4cn/main/dist/quantumult-x.conf) | 合入 `[filter_local]`，或用 `[filter_remote]` 订阅 [snippet](dist/rules/quantumult-x/)，通过 `force-policy` 指定策略。 |
-| Xray | [xray.json](https://raw.githubusercontent.com/stephen-a2z/route_profiles4cn/main/dist/xray.json) | 下载文件供核心加载，或合入 [xray-routing.json](https://raw.githubusercontent.com/stephen-a2z/route_profiles4cn/main/dist/xray-routing.json) 的 `routing`。运行环境需要包含 `geoip.dat`。 |
-| v2rayN | [v2rayn-routing.json](https://raw.githubusercontent.com/stephen-a2z/route_profiles4cn/main/dist/v2rayn-routing.json) | 在路由设置中从 URL 导入或下载后从文件导入。节点仍在 v2rayN 中选择。 |
+| Mihomo / Clash Meta | [mihomo.yaml](https://raw.githubusercontent.com/stephen-a2z/route_profiles4cn/release/dist/mihomo.yaml) | 将 [mihomo-rules.yaml](https://raw.githubusercontent.com/stephen-a2z/route_profiles4cn/release/dist/mihomo-rules.yaml) 的 `rules` 合入现有配置，改用已有策略组。Clash Meta 前端可按其配置覆写方式使用。 |
+| sing-box（1.12+） | [sing-box.json](https://raw.githubusercontent.com/stephen-a2z/route_profiles4cn/release/dist/sing-box.json) | 合入 [sing-box-route.json](https://raw.githubusercontent.com/stephen-a2z/route_profiles4cn/release/dist/sing-box-route.json) 的 `route.rules`、`route.rule_set` 和 `route.final`，将 `direct`、`proxy` 对应到已有出站标签。保留已有 DNS 劫持、嗅探等前置动作。 |
+| Throne | [throne-routing.json](https://raw.githubusercontent.com/stephen-a2z/route_profiles4cn/release/dist/throne-routing.json) | 在「路由设置 → 路由 → 新建 → 远程配置档」粘贴 Raw URL，可命名为 **China and LAN Direct**。保存后从主窗口的「路由」菜单启用。代理流量使用正在运行的节点。 [Throne 路由说明](https://throneproj.github.io/zh/guides/routing/#远程配置档) |
+| Surge | [surge.conf](https://raw.githubusercontent.com/stephen-a2z/route_profiles4cn/release/dist/surge.conf) | 合入 `[Rule]`，或用 `RULE-SET,<Raw URL>,<策略>` 添加 [纯文本规则集](https://github.com/stephen-a2z/route_profiles4cn/tree/release/dist/rules/classical)。 |
+| Loon | [loon.conf](https://raw.githubusercontent.com/stephen-a2z/route_profiles4cn/release/dist/loon.conf) | 合入 `[Rule]`，或通过规则订阅添加 [纯文本规则集](https://github.com/stephen-a2z/route_profiles4cn/tree/release/dist/rules/classical) 并指定策略。 |
+| Shadowrocket | [shadowrocket.conf](https://raw.githubusercontent.com/stephen-a2z/route_profiles4cn/release/dist/shadowrocket.conf) | 导入到「配置」，选择自己的节点并将全局路由设为「配置」。也可以合入 `[Rule]`。 |
+| Quantumult X | [quantumult-x.conf](https://raw.githubusercontent.com/stephen-a2z/route_profiles4cn/release/dist/quantumult-x.conf) | 合入 `[filter_local]`，或用 `[filter_remote]` 订阅 [snippet](https://github.com/stephen-a2z/route_profiles4cn/tree/release/dist/rules/quantumult-x)，通过 `force-policy` 指定策略。 |
+| Xray | [xray.json](https://raw.githubusercontent.com/stephen-a2z/route_profiles4cn/release/dist/xray.json) | 下载文件供核心加载，或合入 [xray-routing.json](https://raw.githubusercontent.com/stephen-a2z/route_profiles4cn/release/dist/xray-routing.json) 的 `routing`。运行环境需要包含 `geoip.dat`。 |
+| v2rayN | [v2rayn-routing.json](https://raw.githubusercontent.com/stephen-a2z/route_profiles4cn/release/dist/v2rayn-routing.json) | 在路由设置中从 URL 导入或下载后从文件导入。节点仍在 v2rayN 中选择。 |
 
 带 SOCKS5 出站的示例配置使用 `127.0.0.1:1080`。启用前，将其换成自己可用的上游，或只合入规则并绑定已有节点或策略组。Throne、Shadowrocket 和 v2rayN 使用客户端中已有的代理出站。Mihomo 和 sing-box 示例提供本机 `127.0.0.1:7890` HTTP/SOCKS 入口，Xray 示例在该端口提供 SOCKS 入口。运行多个核心时给入口分配不同端口。
 
@@ -30,7 +30,7 @@
 
 | 环境 | 接入方式 |
 |---|---|
-| OpenWrt / iStoreOS + OpenClash | 把 [Mihomo 规则段](https://raw.githubusercontent.com/stephen-a2z/route_profiles4cn/main/dist/mihomo-rules.yaml) 合入现有配置或覆写，替换 `RouteProxy` 为已有策略组，并将 `MATCH` 放在最后。 [OpenClash 覆写说明](https://github.com/vernesong/OpenClash/blob/master/.github/skills/openclash-user-guide/17-overwrite-module-examples.md) |
+| OpenWrt / iStoreOS + OpenClash | 把 [Mihomo 规则段](https://raw.githubusercontent.com/stephen-a2z/route_profiles4cn/release/dist/mihomo-rules.yaml) 合入现有配置或覆写，替换 `RouteProxy` 为已有策略组，并将 `MATCH` 放在最后。 [OpenClash 覆写说明](https://github.com/vernesong/OpenClash/blob/master/.github/skills/openclash-user-guide/17-overwrite-module-examples.md) |
 | HomeProxy / PassWall2 | 在插件的自定义分流中配置对应的域名和 IP 规则，由插件管理透明代理与 DNS。 [HomeProxy](https://github.com/immortalwrt/homeproxy) · [PassWall2 分流规则](https://github.com/Openwrt-Passwall/openwrt-passwall2/blob/main/luci-app-passwall2/luasrc/model/cbi/passwall2/client/shunt_rules.lua) |
 | 品牌原厂固件 | 先确认固件是否支持对应插件或规则格式。只有普通 VPN 客户端入口的机型，可通过独立旁路由接入。 |
 
@@ -44,9 +44,9 @@
 
 ## 修改与验证
 
-只需编辑并提交 [rules.json](rules.json)。推送到 `main` 或合并 PR 后，[GitHub Actions](https://github.com/stephen-a2z/route_profiles4cn/actions/workflows/verify.yml) 会生成全部配置，并在产物有变化时把 `dist/` 自动提交回 `main`。各客户端的 GitHub Raw 地址保持不变。远程订阅在客户端下次刷新时更新，本地导入或手动合并的配置需要重新导入或合并。
+只需编辑并提交 [rules.json](rules.json)。推送到 `main` 或合并 PR 后，[GitHub Actions](https://github.com/stephen-a2z/route_profiles4cn/actions/workflows/verify.yml) 会生成全部配置，并在产物有变化时把 `dist/` 自动提交到 `release`。后续规则更新使用同一套 `/release/dist/` Raw 地址。远程订阅在客户端下次刷新时更新，本地导入或手动合并的配置需要重新导入或合并。
 
-在 GitHub 网页上可直接用铅笔按钮编辑 `rules.json`。通过命令行提交时，自动发布会在 `main` 上追加一笔提交，下次编辑前可先执行 `git pull --ff-only`。
+在 GitHub 网页上可直接用铅笔按钮编辑 `rules.json`，也可以提交 PR。工作流会校验 PR；合入 `main` 后才会发布配置。
 
 如需在本地预览，使用 Python 3.9 或以上运行以下命令。构建无需安装第三方包。
 
