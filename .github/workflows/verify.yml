@@ -10,6 +10,9 @@ on:
 permissions:
   contents: read
 
+env:
+  DLC_URL: https://github.com/v2fly/domain-list-community.git
+
 jobs:
   verify:
     if: github.event_name == 'pull_request'
@@ -17,12 +20,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          path: source
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python3 build.py
-      - run: python3 build.py --check
+      - name: Fetch and verify upstream routing data
+        working-directory: source
+        run: |
+          git clone --depth 1 --branch master -- "$DLC_URL" ../domain-list-community
+          git -C ../domain-list-community rev-parse HEAD
+          python3 build.py --dlc-data ../domain-list-community/data
+          python3 build.py --dlc-data ../domain-list-community/data --check
 
   publish:
     if: github.ref == 'refs/heads/main'
@@ -48,8 +57,10 @@ jobs:
       - name: Regenerate profiles
         working-directory: source
         run: |
-          python3 build.py
-          python3 build.py --check
+          git clone --depth 1 --branch master -- "$DLC_URL" ../domain-list-community
+          git -C ../domain-list-community rev-parse HEAD
+          python3 build.py --dlc-data ../domain-list-community/data
+          python3 build.py --dlc-data ../domain-list-community/data --check
       - name: Publish changed profiles
         working-directory: published
         run: |

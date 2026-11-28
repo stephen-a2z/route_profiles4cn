@@ -17,6 +17,20 @@ MATCHERS = {
     "domain_suffix": "DOMAIN-SUFFIX",
 }
 DOMAIN_LABEL = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?")
+DLC_LISTS = (
+    "category-logistics-cn", "chinamobile", "chinaunicom", "chinatelecom",
+    "category-securities-cn",
+)
+DLC_OVERSEAS = {
+    "jtjms-ae.com", "jtjms-br.com", "jtjms-eg.com", "jtjms-mx.com", "jtjms-sa.com",
+}
+DLC_EXACT_ONLY = {"chinamobile.com", "cainiao.com"}
+
+
+def valid_hostname(value):
+    return len(value) <= 253 and all(
+        DOMAIN_LABEL.fullmatch(label) for label in value.split(".")
+    )
 
 
 def load_source():
@@ -37,9 +51,7 @@ def load_source():
                     raise ValueError(f"{name}.{kind}: entries must be strings")
                 if kind == "ip_cidr":
                     ipaddress.ip_network(value, strict=True)
-                elif len(value) > 253 or not all(
-                    DOMAIN_LABEL.fullmatch(label) for label in value.split(".")
-                ):
+                elif not valid_hostname(value):
                     raise ValueError(f"{name}.{kind}: invalid hostname {value!r}")
                 if (kind, value) in claimed:
                     raise ValueError(f"{name}.{kind}: duplicate entry {value!r}")
@@ -56,6 +68,76 @@ def load_source():
     if ports[0] == ports[1]:
         raise ValueError("The listener and upstream SOCKS5 ports must differ")
     return source
+
+
+def merge_dlc(source, data_dir):
+    """Import the selected upstream lists as domain and domain_suffix rules."""
+    added = {kind: set() for kind in MATCHERS}
+    excluded_hosts = set()
+    excluded_tags = {"!cn", "ads", "telemetry"}
+
+    def read_list(name, lines, parents=(), required_tags=frozenset(), banned_tags=frozenset()):
+        for number, line in enumerate(lines, 1):
+            parts = line.partition("#")[0].split()
+            if not parts:
+                continue
+            token, *attributes = parts
+            kind, separator, entry = token.partition(":")
+            if not separator:
+                kind, entry = "domain", kind
+            location = f"{name}:{number}"
+            tags = {tag[1:] for tag in attributes if tag.startswith("@")}
+            if kind == "include":
+                if not re.fullmatch(r"[a-z0-9!-]+", entry) or entry in (*parents, name):
+                    raise ValueError(f"{location}: invalid or recursive include {entry!r}")
+                read_list(
+                    entry, (data_dir / entry).read_text(encoding="utf-8").splitlines(),
+                    (*parents, name),
+                    required_tags | {tag for tag in tags if not tag.startswith("-")},
+                    banned_tags | {tag[1:] for tag in tags if tag.startswith("-")},
+                )
+                continue
+            if kind in {"keyword", "regexp"}:
+                continue
+            if kind not in {"domain", "full"} or not valid_hostname(entry):
+                raise ValueError(f"{location}: invalid domain rule {token!r}")
+            if tags & (excluded_tags | banned_tags) or not required_tags <= tags:
+                excluded_hosts.add(entry)
+            elif entry not in DLC_OVERSEAS and not entry.endswith((".hk", ".mo", ".tw")):
+                added["domain" if kind == "full" else "domain_suffix"].add(entry)
+
+    for name in DLC_LISTS:
+        read_list(name, (data_dir / name).read_text(encoding="utf-8").splitlines())
+
+    geolocation = (data_dir / "geolocation-cn").read_text(encoding="utf-8")
+    _, heading, remainder = geolocation.partition("\n# Public transportation\n")
+    transportation, next_heading, _ = remainder.partition("\n# Science & Technology")
+    if not heading or not next_heading or not transportation.strip():
+        raise ValueError("geolocation-cn: cannot locate the Public transportation section")
+    read_list("geolocation-cn (Public transportation)", transportation.splitlines())
+
+    def covered(host, suffixes):
+        return any(host == suffix or host.endswith("." + suffix) for suffix in suffixes)
+
+    # A suffix would also match its overseas or telemetry subdomains.
+    for suffix in tuple(added["domain_suffix"]):
+        if suffix in DLC_EXACT_ONLY or any(
+            host.endswith("." + suffix) for host in excluded_hosts
+        ):
+            added["domain_suffix"].remove(suffix)
+            added["domain"].add(suffix)
+            if suffix in DLC_EXACT_ONLY:
+                added["domain"].add(f"www.{suffix}")
+
+    existing_suffixes = {host for group in ("lan", "proxy", "china")
+                         for host in source[group]["domain_suffix"]}
+    existing_hosts = {host for group in ("lan", "proxy", "china")
+                       for host in source[group]["domain"]}
+    for kind, hosts in added.items():
+        china = source["china"][kind]
+        china.extend(sorted(host for host in hosts - excluded_hosts
+                            if not covered(host, existing_suffixes)
+                            and (kind != "domain" or host not in existing_hosts)))
 
 
 def rule_groups(source):
@@ -226,9 +308,16 @@ def render(source):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="fail if dist is out of date")
+    parser.add_argument("--dlc-data", type=Path, required=True,
+                        help="path to the domain-list-community checkout's data directory")
     args = parser.parse_args()
     try:
-        files = render(load_source())
+        source = load_source()
+        merge_dlc(source, args.dlc_data)
+        files = render(source)
+        files["LICENSES/domain-list-community.txt"] = (
+            args.dlc_data.parent / "LICENSE"
+        ).read_text(encoding="utf-8")
         existing = {
             path.relative_to(DIST).as_posix()
             for path in DIST.rglob("*") if path.is_file()

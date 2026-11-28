@@ -175,6 +175,18 @@ https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-cn.srs
 
 主路由或旁路由需要接管目标设备的流量。合入规则时保留现有节点、透明代理入口、本地 DNS 和防火墙隔离。启用 Fake-IP 时，将实际使用的局域网域名加入排除列表。先用一台设备验证路由器管理页或 NAS、国内网站和代理目标，再逐步扩大到其他设备。
 
+## 国内物流、运营商、证券和交通
+
+GitHub Actions 每次构建都会从 [v2fly/domain-list-community](https://github.com/v2fly/domain-list-community) 拉取 `master`，记录上游提交号，并将快递物流、三大运营商、证券及基金、公共交通域名合入生成的国内直连规则。同一次生成和校验使用同一份上游数据。原有订阅地址可直接获取下一次发布的更新。
+
+构建时展开上游的 `include`，排除标为 `@!cn`、`@ads`、`@telemetry` 的条目、港澳台后缀及明确的海外站点，并省略已被现有规则覆盖的条目。中国移动和菜鸟官网使用精确主机名，以避开同后缀下的香港测速和遥测地址。上游的 [MIT 许可](https://github.com/v2fly/domain-list-community/blob/master/LICENSE) 随构建产物一起发布。
+
+## 银行 App 直连
+
+国内域名规则补充了国有大行、股份制银行、城商行、民营银行、农商行、农信社及部分村镇银行的公开域名和手机银行平台。命中规则时，sing-box 和 Throne 会使用 `direct` 出站。银行的 `.cn` 域名已由通用后缀规则覆盖。银行名录和域名可参考[金融监管总局法人名单](https://www.nfra.gov.cn/cn/view/pages/governmentDetail.html?docId=1268142)、[新华财经银行目录](https://www.cnfin.com/?pid=21)、[360 银行网址目录](https://hao.360.com/sub/yinhang_website_nav.html)及 [Domain List Community 银行规则](https://github.com/v2fly/domain-list-community/blob/master/data/category-bank-cn)。
+
+法人名单没有提供各家银行 App 的完整连接地址。遇到仍走代理的连接，可从客户端日志确认目标主机名，将银行自有域名加入 `china.domain_suffix`，或将已确认的第三方服务主机名加入 `china.domain`。修改后重新构建，导入配置并确认实际命中的出站。
+
 ## 内网和 DNS
 
 已有配置优先使用规则合并方式，保留企业 VPN、本地 DNS、分流 DNS 和 TUN 排除项。遇到公司、学校或自建环境的专用域名时，在 `lan.domain` 添加完整主机名，或在 `lan.domain_suffix` 添加专用后缀。在 `lan.ip_cidr` 添加企业 VPN 或自建环境使用的其他网段。
@@ -187,11 +199,12 @@ https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-cn.srs
 
 在 GitHub 网页上可直接用铅笔按钮编辑 `rules.json`，也可以提交 PR。工作流会校验 PR；合入 `main` 后才会发布配置。
 
-如需在本地预览，使用 Python 3.9 或以上运行以下命令。构建无需安装第三方包。
+如需在本地预览，先检出上游仓库，再使用 Python 3.9 或以上运行以下命令。已有上游副本时，可直接传入其中的 `data` 目录。
 
 ```sh
-python3 build.py
-python3 build.py --check
+git clone --depth 1 --branch master https://github.com/v2fly/domain-list-community.git ../domain-list-community
+python3 build.py --dlc-data ../domain-list-community/data
+python3 build.py --dlc-data ../domain-list-community/data --check
 ```
 
 真实节点地址、认证信息和组织内部域名请保存在本地配置中。
