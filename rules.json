@@ -24,7 +24,7 @@
       "baidubce.com", "bdimg.com", "bdstatic.com", "bilibili.com", "bilivideo.com",
       "biliapi.net", "bytedance.com", "byteimg.com", "ccb.com", "cctv.com",
       "chinacache.com", "cmbchina.com", "ctrip.com", "dianping.com", "didiglobal.com",
-      "douban.com", "douyin.com", "douyincdn.com", "douyu.com", "gtimg.com",
+      "douban.com", "doubao.com", "douyin.com", "douyincdn.com", "douyu.com", "gtimg.com",
       "hdslb.com", "huawei.com", "huaweicloud.com", "huya.com", "icbc.com.cn",
       "iqiyi.com", "iqiyipic.com", "jd.com", "jdcloud.com", "jdstatic.com",
       "kuaishou.com", "ksapisrv.com", "meituan.com", "meituan.net", "mi.com",
@@ -34,7 +34,7 @@
       "taobao.com", "tencent.com", "tencent-cloud.net", "tenpay.com", "tmall.com",
       "vip.com", "weibo.com", "weibocdn.com", "weixinbridge.com", "xiaohongshu.com",
       "xiaomi.com", "xiaomi.net", "xhslink.com", "youdao.com", "youku.com",
-      "zhihu.com", "zhimg.com"
+      "zhihu.com", "zhimg.com", "zijieapi.com"
     ]
   },
   "geoip": {
