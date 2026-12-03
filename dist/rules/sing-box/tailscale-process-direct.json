@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "rules": [
+    {
+      "process_name": [
+        "tailscaled",
+        "tailscale",
+        "Tailscale",
+        "IPNExtension",
+        "io.tailscale.ipn.macsys.network-extension",
+        "tailscaled.exe",
+        "tailscale.exe",
+        "tailscale-ipn.exe"
+      ]
+    }
+  ]
+}
