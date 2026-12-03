@@ -35,12 +35,17 @@ def valid_hostname(value):
 
 def load_source():
     source = json.loads((ROOT / "rules.json").read_text(encoding="utf-8"))
-    if set(source) != {"lan", "proxy", "china", "geoip", "profile"}:
-        raise ValueError("Expected lan, proxy, china, geoip and profile sections")
+    group_fields = {
+        "lan": {*MATCHERS, "ip_cidr"},
+        "tailscale": {"process_name", "domain_suffix"},
+        "proxy": set(MATCHERS),
+        "china": set(MATCHERS),
+    }
+    if set(source) != {*group_fields, "geoip", "profile"}:
+        raise ValueError("Expected lan, tailscale, proxy, china, geoip and profile sections")
     claimed = {}
-    for name in ("lan", "proxy", "china"):
+    for name, fields in group_fields.items():
         group = source[name]
-        fields = {*MATCHERS, "ip_cidr"} if name == "lan" else set(MATCHERS)
         if group.keys() != fields:
             raise ValueError(f"{name}: expected {', '.join(sorted(fields))}")
         for kind, values in group.items():
@@ -51,6 +56,9 @@ def load_source():
                     raise ValueError(f"{name}.{kind}: entries must be strings")
                 if kind == "ip_cidr":
                     ipaddress.ip_network(value, strict=True)
+                elif kind == "process_name":
+                    if not re.fullmatch(r"[A-Za-z0-9_.-]+", value):
+                        raise ValueError(f"{name}.{kind}: invalid process name {value!r}")
                 elif not valid_hostname(value):
                     raise ValueError(f"{name}.{kind}: invalid hostname {value!r}")
                 if (kind, value) in claimed:
@@ -129,7 +137,7 @@ def merge_dlc(source, data_dir):
             if suffix in DLC_EXACT_ONLY:
                 added["domain"].add(f"www.{suffix}")
 
-    existing_suffixes = {host for group in ("lan", "proxy", "china")
+    existing_suffixes = {host for group in ("lan", "tailscale", "proxy", "china")
                          for host in source[group]["domain_suffix"]}
     existing_hosts = {host for group in ("lan", "proxy", "china")
                        for host in source[group]["domain"]}
@@ -145,6 +153,7 @@ def rule_groups(source):
     lan = source["lan"]
     yield "lan-domains", "direct", {kind: lan[kind] for kind in MATCHERS}
     yield "lan-ip", "direct", {"ip_cidr": lan["ip_cidr"]}
+    yield "tailscale-domain-direct", "direct", {"domain_suffix": source["tailscale"]["domain_suffix"]}
     yield "proxy", "proxy", source["proxy"]
     yield "china-domains", "direct", source["china"]
     yield "china-ip", "direct", {"geoip": [source["geoip"]["country"]]}
@@ -193,6 +202,16 @@ def render(source):
     sing_rules = []
     throne_rules = []
     xray_rules = []
+    processes = source["tailscale"]["process_name"]
+    process_rules = [f"PROCESS-NAME,{name},DIRECT" for name in processes]
+    if processes:
+        process_match = {"process_name": processes}
+        process_rule = {**process_match, "action": "route", "outbound": "direct"}
+        sing_rules.append(process_rule)
+        throne_rules.append({"name": "tailscale-process-direct", "type": "custom", **process_rule})
+        files["rules/sing-box/tailscale-process-direct.json"] = json_file({
+            "version": 2, "rules": [process_match],
+        })
     for name, policy, fields in rule_groups(source):
         fields = {kind: values for kind, values in fields.items() if values}
         if not fields:
@@ -230,7 +249,7 @@ def render(source):
     local_port = source["profile"]["local_port"]
     socks_port = source["profile"]["socks_port"]
     ip = "127.0.0.1"
-    mihomo_rules = [*classical, "MATCH,RouteProxy"]
+    mihomo_rules = [*process_rules, *classical, "MATCH,RouteProxy"]
     files["mihomo-rules.yaml"] = lines(HEADER, "rules:", *(f"  - {r}" for r in mihomo_rules))
     files["mihomo.yaml"] = lines(
         HEADER, f"mixed-port: {local_port}", f"bind-address: {ip}",
@@ -242,9 +261,10 @@ def render(source):
     ini_rules = [*classical, "FINAL,RouteProxy"]
     files["ini-rules.txt"] = lines(HEADER, *ini_rules)
     for client in ("surge", "loon"):
+        client_rules = [*process_rules, *ini_rules] if client == "surge" else ini_rules
         files[f"{client}.conf"] = lines(
             HEADER, "[General]", "", "[Proxy]", f"RouteProxy = socks5, {ip}, {socks_port}",
-            "", "[Rule]", *ini_rules
+            "", "[Rule]", *client_rules
         )
     # Shadowrocket's built-in PROXY policy follows the currently selected node.
     shadow_rules = [rule.replace(",RouteProxy", ",PROXY") for rule in ini_rules]

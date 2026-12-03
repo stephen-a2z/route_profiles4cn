@@ -11,6 +11,14 @@
       "::1/128", "fc00::/7", "fe80::/10", "ff00::/8"
     ]
   },
+  "tailscale": {
+    "process_name": [
+      "tailscaled", "tailscale", "Tailscale", "IPNExtension",
+      "io.tailscale.ipn.macsys.network-extension",
+      "tailscaled.exe", "tailscale.exe", "tailscale-ipn.exe"
+    ],
+    "domain_suffix": ["tailscale.com", "tailscale.io", "ts.net"]
+  },
   "proxy": {
     "domain": [],
     "domain_suffix": ["googleapis.cn", "google.cn", "github.com", "githubusercontent.com"]

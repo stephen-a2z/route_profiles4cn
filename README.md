@@ -2,7 +2,7 @@
 
 维护一份 [rules.json](rules.json)，生成 Mihomo、sing-box、Throne、Surge、Loon、Shadowrocket、Quantumult X、Xray 和 v2rayN 的配置及规则集。
 
-匹配顺序为 **局域网直连 → 指定域名走代理 → 国内域名及已知大陆 IP 直连 → 其余流量走代理**。局域网规则覆盖常见路由器入口、`.local`、`.lan`、`home.arpa`、私有 IPv4 和 IPv6、链路本地及组播地址。国内域名包含 `.cn`、`.中国` 和一组常用服务。GeoIP 数据来自客户端或 sing-box 的远程规则集，覆盖范围随数据库变化。
+匹配顺序为 **Tailscale 进程直连（支持的客户端） → 局域网直连 → Tailscale 服务域名直连 → 指定域名走代理 → 国内域名及已知大陆 IP 直连 → 其余流量走代理**。局域网规则覆盖常见路由器入口、`.local`、`.lan`、`home.arpa`、私有 IPv4 和 IPv6、链路本地及组播地址。国内域名包含 `.cn`、`.中国` 和一组常用服务。GeoIP 数据来自客户端或 sing-box 的远程规则集，覆盖范围随数据库变化。
 
 ## 通过 GitHub Raw 导入
 
@@ -22,7 +22,9 @@
 
 带 SOCKS5 出站的示例配置使用 `127.0.0.1:1080`。启用前，将其换成自己可用的上游，或只合入规则并绑定已有节点或策略组。Throne、Shadowrocket 和 v2rayN 使用客户端中已有的代理出站。Mihomo 和 sing-box 示例提供本机 `127.0.0.1:7890` HTTP/SOCKS 入口，Xray 示例在该端口提供 SOCKS 入口。运行多个核心时给入口分配不同端口。
 
-合并时保留已有的业务例外规则，去掉重复的兜底规则，并将 `MATCH` / `FINAL` 或最终代理出站放在最后。使用拆分订阅时，按 `lan-domains`、`lan-ip`、`proxy`、`china-domains`、`china-ip` 的顺序添加。将 `proxy` 指向已有的代理策略，其余四组设为直连。各客户端的本地规则和订阅规则优先级可能不同，需要严格保留生成顺序时直接合入完整规则段。
+合并时保留已有的业务例外规则，去掉重复的兜底规则，并将 `MATCH` / `FINAL` 或最终代理出站放在最后。使用拆分订阅时，按 `lan-domains`、`lan-ip`、`tailscale-domain-direct`、`proxy`、`china-domains`、`china-ip` 的顺序添加。将 `proxy` 指向已有的代理策略，其余组设为直连。各客户端的本地规则和订阅规则优先级可能不同，需要严格保留生成顺序时直接合入完整规则段。
+
+Tailscale 进程规则用于让客户端接管的 Tailscale 公网 UDP、控制面和中继流量走直连。Throne、sing-box、Mihomo 和 Surge Mac 的完整配置包含该规则。实际进程名取决于安装方式和系统版本，导入后请在连接日志中检查 Tailscale 流量是否命中 `direct` 或 `DIRECT`。服务域名规则覆盖 `tailscale.com`、`tailscale.io`、`ts.net` 及其子域名。
 
 客户端首次下载 Raw 配置需要已有的连通路径。无法打开 Raw 时，可以先从可访问的设备下载到本地，再用文件导入。sing-box 完整配置还会从 Raw 拉取大陆 GeoIP 规则集，首次运行同样需要能访问该地址。
 
@@ -34,9 +36,10 @@
 |---|---|---|---|
 | 1 | [局域网域名](#lan-domains) | 直连 | 常见内网主机名和域名后缀 |
 | 2 | [局域网 IP](#lan-ip) | 直连 | 私有、链路本地和组播网段 |
-| 3 | [代理例外](#proxy) | 代理 | 指定走代理的域名 |
-| 4 | [国内域名](#china-domains) | 直连 | 国内域名及常见国内服务 |
-| 5 | [中国大陆 IP](#china-ip) | 直连 | 根据目标 IP 的 GeoIP 数据匹配 |
+| 3 | [Tailscale 服务域名](#tailscale-domain-direct) | 直连 | Tailscale 控制面、中继及 tailnet 域名 |
+| 4 | [代理例外](#proxy) | 代理 | 指定走代理的域名 |
+| 5 | [国内域名](#china-domains) | 直连 | 国内域名及常见国内服务 |
+| 6 | [中国大陆 IP](#china-ip) | 直连 | 根据目标 IP 的 GeoIP 数据匹配 |
 
 完整路由配置见上方客户端入口。Mihomo 的纯文本规则集使用 `behavior: classical` 和 `format: text`，sing-box JSON 使用 `format: source`。各客户端的规则优先级和 DNS 解析方式可能不同，请检查实际命中结果。
 
@@ -86,6 +89,31 @@ sing-box（source）
 
 ```text
 https://raw.githubusercontent.com/stephen-a2z/route_profiles4cn/release/dist/rules/sing-box/lan-ip.json
+```
+
+</details>
+
+<a id="tailscale-domain-direct"></a>
+
+<details>
+<summary>Tailscale 服务域名 · 直连</summary>
+
+Surge / Loon / Mihomo classical
+
+```text
+https://raw.githubusercontent.com/stephen-a2z/route_profiles4cn/release/dist/rules/classical/tailscale-domain-direct.list
+```
+
+Quantumult X
+
+```text
+https://raw.githubusercontent.com/stephen-a2z/route_profiles4cn/release/dist/rules/quantumult-x/tailscale-domain-direct.snippet
+```
+
+sing-box（source）
+
+```text
+https://raw.githubusercontent.com/stephen-a2z/route_profiles4cn/release/dist/rules/sing-box/tailscale-domain-direct.json
 ```
 
 </details>
